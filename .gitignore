@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+.cascadia-round-cn-*/
+/dist/
+/src/
+.DS_Store
