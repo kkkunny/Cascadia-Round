@@ -27,7 +27,8 @@ Source copyright notices:
 
 The merged families are named Cascadia Round SC, Cascadia Round TC, Cascadia Round
 SC NF and Cascadia Round TC NF; none of the source Reserved Font Names are used
-for these derivatives. Modifications were made with fontTools (see README.md).
+for these derivatives. Modifications (merging, width normalization, and
+weight-compensated variable-font instancing) were made with fontTools (see README.md).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 

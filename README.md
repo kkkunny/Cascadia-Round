@@ -59,6 +59,7 @@ fc-cache -f                     # Linux 需要
 - 每个变体 6 个字重：Regular、Italic、SemiBold、SemiBold Italic、Bold、Bold Italic
 - 拉丁字符 advance 1200/2048 em，东亚宽/全角 advance 2400/2048 em
 - 每个变体包含 20,992 个 CJK 统一表意文字，保留 Cascadia Code 的 OpenType 特性与编程连字
+- 中文使用上游可变字体实例化：SC wght 444/629/733，TC wght 442/625/730（Regular / SemiBold / Bold），按拉丁字重补偿视觉重量
 - NF 变体额外包含 Cascadia Code NF 的 Nerd Font 图标
 
 ## 构建

@@ -58,40 +58,16 @@ ARCHIVES = (
 
 FILES = (
     FileSource(
-        name="WenYuan Rounded SC Regular",
-        url="https://raw.githubusercontent.com/takushun-wu/WenYuanFonts/v1.110/ttf/WenYuanRoundedSC-Regular.ttf",
-        sha256="8609ea189b6cedef06f842486702a8132732eb98df11f2db161b04745cdd2bca",
-        dest="wenyuan/WenYuanRoundedSC-Regular.ttf",
+        name="WenYuan Rounded SC Variable (VF)",
+        url="https://raw.githubusercontent.com/takushun-wu/WenYuanFonts/v1.110/vf/WenYuanRoundedSCVF.ttf",
+        sha256="00d2089b6c51b8e0ed0fb237b1a525d0b42acd1513bbca2433e40d277f70a631",
+        dest="wenyuan/WenYuanRoundedSCVF.ttf",
     ),
     FileSource(
-        name="WenYuan Rounded SC SemiBold",
-        url="https://raw.githubusercontent.com/takushun-wu/WenYuanFonts/v1.110/ttf/WenYuanRoundedSC-SemiBold.ttf",
-        sha256="5f252ee51367ffa9c08700c615a50f440648160ba2881991f7249d8857239a48",
-        dest="wenyuan/WenYuanRoundedSC-SemiBold.ttf",
-    ),
-    FileSource(
-        name="WenYuan Rounded SC Bold",
-        url="https://raw.githubusercontent.com/takushun-wu/WenYuanFonts/v1.110/ttf/WenYuanRoundedSC-Bold.ttf",
-        sha256="f4a7b99dd1f1c6acc219d1f243719aa41e48a9f44182f380a6dac2e5458f48cf",
-        dest="wenyuan/WenYuanRoundedSC-Bold.ttf",
-    ),
-    FileSource(
-        name="Chiron GoRound TC Regular (400R)",
-        url="https://raw.githubusercontent.com/chiron-fonts/chiron-go-round-tc/v1.012/STATIC_TTF/ChironGoRoundTC-400R.ttf",
-        sha256="9735264b261b4a7e78eafb5db7fe33a7b4382a4779db3692c4ed2e690f78c61d",
-        dest="chiron/ChironGoRoundTC-400R.ttf",
-    ),
-    FileSource(
-        name="Chiron GoRound TC SemiBold (600SB)",
-        url="https://raw.githubusercontent.com/chiron-fonts/chiron-go-round-tc/v1.012/STATIC_TTF/ChironGoRoundTC-600SB.ttf",
-        sha256="3b6a028ef49df4015d9f91ba1858b6fae714c3da261ce6e5388d36ed91e0c1f2",
-        dest="chiron/ChironGoRoundTC-600SB.ttf",
-    ),
-    FileSource(
-        name="Chiron GoRound TC Bold (700B)",
-        url="https://raw.githubusercontent.com/chiron-fonts/chiron-go-round-tc/v1.012/STATIC_TTF/ChironGoRoundTC-700B.ttf",
-        sha256="c9f220d962ad213fc7032ba3a2559ed74d8be4e6171c7d6da41f2ebe6df39780",
-        dest="chiron/ChironGoRoundTC-700B.ttf",
+        name="Chiron GoRound TC Variable (VF)",
+        url="https://raw.githubusercontent.com/chiron-fonts/chiron-go-round-tc/v1.012/VAR_TTF/ChironGoRoundTCVF.ttf",
+        sha256="467a89a5fe795c20c47fbe209814f15dbac3ec0e083dd28f60f793a1bc40a0dc",
+        dest="chiron/ChironGoRoundTCVF.ttf",
     ),
 )
 

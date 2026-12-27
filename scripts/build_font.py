@@ -16,13 +16,14 @@ from fontTools.merge import Merger
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.ttLib.tables.ttProgram import Program
+from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / "src"
 DEFAULT_OUTPUT_DIR = ROOT / "dist"
 
 PROJECT = "Cascadia Round"
-VERSION = "1.002"
+VERSION = "1.003"
 BASE_UPM = 2048
 CELL_WIDTH_UNITS = 1200
 DOUBLE_CELL_UNITS = CELL_WIDTH_UNITS * 2
@@ -49,7 +50,8 @@ class VariantSpec:
     family: str
     ps_stem: str
     cjk_dir: str
-    cjk_files: dict[str, str]
+    cjk_file: str
+    cjk_weights: dict[str, int]
     source_label: str
     source_tag: str
     copyright_notice: str
@@ -84,11 +86,8 @@ VARIANTS = (
         family="Cascadia Round SC",
         ps_stem="CascadiaRoundSC",
         cjk_dir="wenyuan",
-        cjk_files={
-            "regular": "WenYuanRoundedSC-Regular.ttf",
-            "semibold": "WenYuanRoundedSC-SemiBold.ttf",
-            "bold": "WenYuanRoundedSC-Bold.ttf",
-        },
+        cjk_file="WenYuanRoundedSCVF.ttf",
+        cjk_weights={"regular": 444, "semibold": 629, "bold": 733},
         source_label="WenYuan Rounded SC 1.110",
         source_tag="WenYuanRoundedSC-1.110",
         copyright_notice=(
@@ -107,11 +106,8 @@ VARIANTS = (
         family="Cascadia Round TC",
         ps_stem="CascadiaRoundTC",
         cjk_dir="chiron",
-        cjk_files={
-            "regular": "ChironGoRoundTC-400R.ttf",
-            "semibold": "ChironGoRoundTC-600SB.ttf",
-            "bold": "ChironGoRoundTC-700B.ttf",
-        },
+        cjk_file="ChironGoRoundTCVF.ttf",
+        cjk_weights={"regular": 442, "semibold": 625, "bold": 730},
         source_label="Chiron GoRound TC 1.012",
         source_tag="ChironGoRoundTC-1.012",
         copyright_notice=(
@@ -129,11 +125,8 @@ VARIANTS = (
         family="Cascadia Round SC NF",
         ps_stem="CascadiaRoundSCNF",
         cjk_dir="wenyuan",
-        cjk_files={
-            "regular": "WenYuanRoundedSC-Regular.ttf",
-            "semibold": "WenYuanRoundedSC-SemiBold.ttf",
-            "bold": "WenYuanRoundedSC-Bold.ttf",
-        },
+        cjk_file="WenYuanRoundedSCVF.ttf",
+        cjk_weights={"regular": 444, "semibold": 629, "bold": 733},
         source_label="WenYuan Rounded SC 1.110",
         source_tag="WenYuanRoundedSC-1.110",
         copyright_notice=(
@@ -152,11 +145,8 @@ VARIANTS = (
         family="Cascadia Round TC NF",
         ps_stem="CascadiaRoundTCNF",
         cjk_dir="chiron",
-        cjk_files={
-            "regular": "ChironGoRoundTC-400R.ttf",
-            "semibold": "ChironGoRoundTC-600SB.ttf",
-            "bold": "ChironGoRoundTC-700B.ttf",
-        },
+        cjk_file="ChironGoRoundTCVF.ttf",
+        cjk_weights={"regular": 442, "semibold": 625, "bold": 730},
         source_label="Chiron GoRound TC 1.012",
         source_tag="ChironGoRoundTC-1.012",
         copyright_notice=(
@@ -227,7 +217,7 @@ def check_sources(combos: list[tuple[VariantSpec, StyleSpec]]) -> None:
     for variant, style in combos:
         for path in (
             SOURCE_DIR / "cascadia" / cascadia_file(variant, style),
-            SOURCE_DIR / variant.cjk_dir / variant.cjk_files[style.cjk_key],
+            SOURCE_DIR / variant.cjk_dir / variant.cjk_file,
         ):
             if path not in checked and not path.is_file():
                 missing.append(str(path))
@@ -240,9 +230,24 @@ def check_sources(combos: list[tuple[VariantSpec, StyleSpec]]) -> None:
         )
 
 
-def prepare_cjk_source(src: Path, dst: Path) -> None:
+def prepare_cjk_source(src: Path, dst: Path, weight: int) -> None:
     font = TTFont(src)
     try:
+        if "fvar" not in font:
+            raise SystemExit(f"{src.name}: expected a variable font with a wght axis")
+        axes = {axis.axisTag: axis for axis in font["fvar"].axes}
+        if "wght" not in axes:
+            raise SystemExit(f"{src.name}: variable font has no wght axis")
+        axis = axes["wght"]
+        if not axis.minValue <= weight <= axis.maxValue:
+            raise SystemExit(
+                f"{src.name}: requested wght={weight} outside {axis.minValue}..{axis.maxValue}"
+            )
+        location = {
+            tag: (weight if tag == "wght" else spec.defaultValue)
+            for tag, spec in axes.items()
+        }
+        instantiateVariableFont(font, location, inplace=True, updateFontNames=False)
         for tag in DROP_CJK_TABLES:
             if tag in font:
                 del font[tag]
@@ -591,6 +596,7 @@ def verify_font(path: Path, variant: VariantSpec, style: StyleSpec) -> dict:
             "cjk_unified": cjk_count,
             "kana": kana_count,
             "pua": pua_count,
+            "cjk_wght": variant.cjk_weights[style.cjk_key],
             "latin_width": CELL_WIDTH_UNITS,
             "cjk_width": DOUBLE_CELL_UNITS,
             "shaping_matches_cascadia": shaping_matches,
@@ -625,22 +631,22 @@ def main() -> None:
     started = time.time()
     with tempfile.TemporaryDirectory(prefix=".cascadia-round-", dir=ROOT) as tmp:
         temp = Path(tmp)
-        prepared: dict[tuple[str, str], tuple[Path, set[int]]] = {}
+        prepared: dict[tuple[str, int], tuple[Path, set[int]]] = {}
         for variant, style in combos:
-            key = (variant.cjk_dir, style.cjk_key)
+            weight = variant.cjk_weights[style.cjk_key]
+            key = (variant.cjk_file, weight)
             if key in prepared:
                 continue
-            cjk_name = variant.cjk_files[style.cjk_key]
             out = temp / f"cjk-{variant.cjk_dir}-{style.cjk_key}.ttf"
-            print(f"Preparing CJK source: {variant.cjk_dir}/{cjk_name}")
-            prepare_cjk_source(SOURCE_DIR / variant.cjk_dir / cjk_name, out)
+            print(f"Preparing CJK source: {variant.cjk_dir}/{variant.cjk_file} @ wght={weight}")
+            prepare_cjk_source(SOURCE_DIR / variant.cjk_dir / variant.cjk_file, out, weight)
             with TTFont(out, lazy=True) as cjk_font:
                 codepoints = set(cjk_font.getBestCmap())
             prepared[key] = (out, codepoints)
 
         staged: list[tuple[VariantSpec, StyleSpec, Path]] = []
         for variant, style in combos:
-            prepared_path, cjk_codepoints = prepared[(variant.cjk_dir, style.cjk_key)]
+            prepared_path, cjk_codepoints = prepared[(variant.cjk_file, variant.cjk_weights[style.cjk_key])]
             path = build_style(variant, style, prepared_path, cjk_codepoints, temp)
             staged.append((variant, style, path))
 
