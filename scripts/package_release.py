@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create the versioned combined zip: all SC/TC TTFs at the archive root, nothing else."""
+"""Create separate SC and TC release zips; each zip contains only its six TTF files."""
 from __future__ import annotations
 
 import hashlib
@@ -41,26 +41,35 @@ def main() -> None:
             "build-info.json does not contain the full SC+TC family; run a full "
             f"scripts/build_font.py build (missing={missing}, extra={extra})"
         )
-    present = sorted(DIST.glob("CascadiaRound*.ttf"))
-    if tuple(path.name for path in present) != expected:
+    present = tuple(sorted(path.name for path in DIST.glob("CascadiaRound*.ttf")))
+    if present != expected:
         raise SystemExit(
-            "dist/ contains unexpected or missing CascadiaRound*.ttf files: "
-            f"{[p.name for p in present]}"
+            f"dist/ contains unexpected or missing CascadiaRound*.ttf files: {list(present)}"
         )
 
-    zip_path = DIST / f"CascadiaRound-{version}.zip"
-    if zip_path.exists():
-        zip_path.unlink()
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for name in EXPECTED_FONTS:
-            zf.write(DIST / name, name)
-    with zipfile.ZipFile(zip_path) as zf:
-        names = zf.namelist()
-        if names != list(EXPECTED_FONTS) or not all(name.endswith(".ttf") for name in names):
-            raise SystemExit("internal error: release zip must contain exactly the 12 TTF files")
-    print(f"Created {zip_path.relative_to(ROOT)} ({zip_path.stat().st_size / 1048576:.1f} MiB)")
-    print(f"SHA-256 {sha256_file(zip_path)}")
-    print(f"Contains only {len(names)} TTF files")
+    # Remove obsolete combined archive(s) from previous packaging.
+    for stale in DIST.glob("CascadiaRound-*.zip"):
+        stale.unlink()
+
+    for variant in VARIANT_CODES:
+        names = [
+            f"CascadiaRound{variant}-{style}.ttf"
+            for style in STYLE_NAMES
+        ]
+        zip_path = DIST / f"CascadiaRound{variant}-{version}.zip"
+        if zip_path.exists():
+            zip_path.unlink()
+        with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+            for name in names:
+                zf.write(DIST / name, name)
+        with zipfile.ZipFile(zip_path) as zf:
+            members = zf.namelist()
+            if members != names or not all(name.endswith(".ttf") for name in members):
+                raise SystemExit(f"internal error: {zip_path.name} must contain exactly its 6 TTF files")
+        print(
+            f"Created {zip_path.relative_to(ROOT)} ({zip_path.stat().st_size / 1048576:.1f} MiB); "
+            f"only {len(members)} TTF files; SHA-256 {sha256_file(zip_path)}"
+        )
 
 
 if __name__ == "__main__":

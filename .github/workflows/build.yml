@@ -32,14 +32,16 @@ jobs:
       - name: Build Cascadia Round SC and TC
         run: python scripts/build_font.py
 
-      - name: Package release zip
+      - name: Package SC and TC release zips
         run: python scripts/package_release.py
 
-      - name: Upload build artifact
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
           name: CascadiaRound
-          path: dist/CascadiaRound-*.zip
+          path: |
+            dist/CascadiaRoundSC-*.zip
+            dist/CascadiaRoundTC-*.zip
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -49,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          files=(dist/CascadiaRound-*.zip)
+          files=(dist/CascadiaRoundSC-*.zip dist/CascadiaRoundTC-*.zip)
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${files[@]}" --clobber
           else
