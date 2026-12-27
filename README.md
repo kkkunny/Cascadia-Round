@@ -1,7 +1,7 @@
 # Cascadia Round SC / TC
 
-[![Build fonts](https://github.com/kkkunny/Cascadia-Round-CN/actions/workflows/build.yml/badge.svg)](https://github.com/kkkunny/Cascadia-Round-CN/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/kkkunny/Cascadia-Round-CN)](https://github.com/kkkunny/Cascadia-Round-CN/releases/latest)
+[![Build fonts](https://github.com/kkkunny/Cascadia-Round/actions/workflows/build.yml/badge.svg)](https://github.com/kkkunny/Cascadia-Round/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/kkkunny/Cascadia-Round)](https://github.com/kkkunny/Cascadia-Round/releases/latest)
 [![License: OFL 1.1](https://img.shields.io/badge/license-OFL--1.1-blue.svg)](LICENSE)
 
 Cascadia Code 的拉丁字母、符号与连字 + 圆体中文字形，中英文宽度严格 2:1 的等宽字体。
@@ -12,7 +12,7 @@ Cascadia Code 的拉丁字母、符号与连字 + 圆体中文字形，中英文
 
 ## 下载
 
-从 [Releases](https://github.com/kkkunny/Cascadia-Round-CN/releases/latest) 下载对应变体：
+从 [Releases](https://github.com/kkkunny/Cascadia-Round/releases/latest) 下载对应变体：
 
 | 变体 | 压缩包 | 字体家族 |
 | --- | --- | --- |
