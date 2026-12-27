@@ -1,22 +1,32 @@
-Cascadia Round CN
+Cascadia Round SC / TC
 https://github.com/kkkunny/Cascadia-Round-CN
 
-Cascadia Round CN is a merged derivative of Cascadia Code (Latin and symbols)
-and Maple Mono CN 7.900 (Chinese, Japanese and fullwidth glyphs). The Chinese
-glyphs in Maple Mono CN derive from Resource Han Rounded / Source Han Sans.
+Cascadia Round SC and Cascadia Round TC are merged derivative fonts:
+- SC: Cascadia Code Latin/symbols + WenYuan Rounded SC 1.110 (简体中文 / Simplified Chinese)
+- TC: Cascadia Code Latin/symbols + Chiron GoRound TC 1.012 (繁體中文 / Traditional Chinese)
+
+The Chinese / CJK glyphs in each variant come from the respective font above.
+Cascadia Code supplies the Latin letters, digits, symbols and programming ligatures.
 
 Source copyright notices:
 
 - Cascadia Code: Copyright (c) 2019 - Present, Microsoft Corporation,
   with Reserved Font Name Cascadia Code.
-- Maple Mono: Copyright 2022 The Maple Mono Project Authors
-  (https://github.com/subframe7536/maple-font)
-- Resource Han Rounded: Copyright (c) 2018-2022 Cyano Hao; portions
-  (c) 2014-2021 Adobe, with Reserved Font Name 'Source'.
+- WenYuan Fonts / WenYuan Rounded: Copyright (c) 2024-2026, Takushun Wu
+  (https://github.com/takushun-wu/), with Reserved Font Names WenYuan Sans,
+  文渊黑体, WenYuan Serif, 文渊宋体, WenYuan Rounded, 文渊圆体 (the font's
+  metadata also carries the earlier Chinese name 文源圆体).
+  Additional copyright and license notices for glyphs and components are in
+  licenses/WenYuanFonts-LICENSE.md (including Adobe, Tamcy, Shanggu Fonts,
+  Noto Project Authors, Emran Alhaddad and SN Pro Project Authors).
+- Chiron GoRound TC: Copyright 2024-2026 Tamcy
+  (https://github.com/chiron-fonts/chiron-go-round-tc);
+  Copyright 2014-2025 Adobe; Copyright 2016 The Nunito Sans Project Authors.
+  Full text: licenses/ChironGoRoundTC-LICENSE.md.
 
-The merged family is named Cascadia Round CN and does not use the reserved
-font name "Cascadia Code". Modifications were made for this project with
-fontTools (see README.md).
+The merged families are named Cascadia Round SC and Cascadia Round TC; none of
+the source Reserved Font Names are used for these derivatives. Modifications
+were made with fontTools (see README.md).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 

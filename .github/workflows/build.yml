@@ -29,19 +29,17 @@ jobs:
       - name: Fetch pinned upstream source fonts
         run: python scripts/fetch_sources.py
 
-      - name: Build Cascadia Round CN
+      - name: Build Cascadia Round SC and TC
         run: python scripts/build_font.py
 
-      - name: Package release
+      - name: Package release zip
         run: python scripts/package_release.py
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: CascadiaRoundCN
-          path: |
-            dist/CascadiaRoundCN-*.zip
-            dist/build-info.json
+          name: CascadiaRound
+          path: dist/CascadiaRound-*.zip
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -51,11 +49,11 @@ jobs:
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          files=(dist/CascadiaRoundCN-*.zip dist/CascadiaRoundCN-*.ttf dist/build-info.json dist/LICENSE.txt)
+          files=(dist/CascadiaRound-*.zip)
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${files[@]}" --clobber
           else
             gh release create "$tag" "${files[@]}" \
-              --title "Cascadia Round CN ${tag#v}" \
+              --title "Cascadia Round SC / TC ${tag#v}" \
               --notes-file .github/RELEASE_NOTES.md
           fi

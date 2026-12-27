@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
-"""Create the distributable zip and place the license next to the built fonts."""
+"""Create the versioned combined zip: all SC/TC TTFs at the archive root, nothing else."""
 from __future__ import annotations
 
 import hashlib
 import json
-import shutil
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
+STYLE_NAMES = ("Regular", "Italic", "SemiBold", "SemiBoldItalic", "Bold", "BoldItalic")
+VARIANT_CODES = ("SC", "TC")
+EXPECTED_FONTS = tuple(
+    f"CascadiaRound{variant}-{style}.ttf"
+    for variant in VARIANT_CODES
+    for style in STYLE_NAMES
+)
 
 
 def sha256_file(path: Path) -> str:
@@ -26,42 +32,35 @@ def main() -> None:
         raise SystemExit("dist/build-info.json not found; run scripts/build_font.py first")
     info = json.loads(info_path.read_text(encoding="utf-8"))
     version = info["version"]
-    expected_fonts = {entry["file"] for entry in info["fonts"]}
-    fonts = sorted(DIST.glob("CascadiaRoundCN-*.ttf"))
-    if {path.name for path in fonts} != expected_fonts:
+    built = tuple(sorted(entry["file"] for entry in info["fonts"]))
+    expected = tuple(sorted(EXPECTED_FONTS))
+    if built != expected:
+        missing = sorted(set(expected) - set(built))
+        extra = sorted(set(built) - set(expected))
         raise SystemExit(
-            f"Built fonts do not match dist/build-info.json: "
-            f"missing={sorted(expected_fonts - {p.name for p in fonts})}, "
-            f"extra={sorted({p.name for p in fonts} - expected_fonts)}"
+            "build-info.json does not contain the full SC+TC family; run a full "
+            f"scripts/build_font.py build (missing={missing}, extra={extra})"
+        )
+    present = sorted(DIST.glob("CascadiaRound*.ttf"))
+    if tuple(path.name for path in present) != expected:
+        raise SystemExit(
+            "dist/ contains unexpected or missing CascadiaRound*.ttf files: "
+            f"{[p.name for p in present]}"
         )
 
-    shutil.copyfile(ROOT / "LICENSE", DIST / "LICENSE.txt")
-    zip_path = DIST / f"CascadiaRoundCN-{version}.zip"
+    zip_path = DIST / f"CascadiaRound-{version}.zip"
     if zip_path.exists():
         zip_path.unlink()
-
-    top = f"CascadiaRoundCN-{version}"
-    members: list[tuple[Path, str]] = [(font, font.name) for font in fonts]
-    members.extend(
-        [
-            (DIST / "build-info.json", "build-info.json"),
-            (ROOT / "LICENSE", "LICENSE"),
-            (ROOT / "README.md", "README.md"),
-            (ROOT / "requirements.txt", "requirements.txt"),
-            (ROOT / "preview" / "specimen.png", "preview/specimen.png"),
-            (ROOT / "scripts" / "fetch_sources.py", "scripts/fetch_sources.py"),
-            (ROOT / "scripts" / "build_font.py", "scripts/build_font.py"),
-            (ROOT / "scripts" / "package_release.py", "scripts/package_release.py"),
-            (ROOT / "scripts" / "make_specimen.py", "scripts/make_specimen.py"),
-        ]
-    )
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for path, arcname in members:
-            zf.write(path, f"{top}/{arcname}")
+        for name in EXPECTED_FONTS:
+            zf.write(DIST / name, name)
+    with zipfile.ZipFile(zip_path) as zf:
+        names = zf.namelist()
+        if names != list(EXPECTED_FONTS) or not all(name.endswith(".ttf") for name in names):
+            raise SystemExit("internal error: release zip must contain exactly the 12 TTF files")
     print(f"Created {zip_path.relative_to(ROOT)} ({zip_path.stat().st_size / 1048576:.1f} MiB)")
     print(f"SHA-256 {sha256_file(zip_path)}")
-    for font in fonts:
-        print(f"  {font.name}: {sha256_file(font)}")
+    print(f"Contains only {len(names)} TTF files")
 
 
 if __name__ == "__main__":
