@@ -1,4 +1,4 @@
-# Cascadia Round SC / TC
+# Cascadia Round SC / TC / NF
 
 [![Build fonts](https://github.com/kkkunny/Cascadia-Round/actions/workflows/build.yml/badge.svg)](https://github.com/kkkunny/Cascadia-Round/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/kkkunny/Cascadia-Round)](https://github.com/kkkunny/Cascadia-Round/releases/latest)
@@ -17,7 +17,9 @@ Cascadia Code 的拉丁字母、符号与连字 + 圆体中文字形，中英文
 | 变体 | 压缩包 | 字体家族 |
 | --- | --- | --- |
 | SC（简体中文） | `CascadiaRoundSC-<版本>.zip` | `Cascadia Round SC` |
+| SC NF（简体中文 + Nerd 图标） | `CascadiaRoundSCNF-<版本>.zip` | `Cascadia Round SC NF` |
 | TC（繁體中文） | `CascadiaRoundTC-<版本>.zip` | `Cascadia Round TC` |
+| TC NF（繁體中文 + Nerd 图标） | `CascadiaRoundTCNF-<版本>.zip` | `Cascadia Round TC NF` |
 
 每个压缩包内只有该变体的 6 个 TTF 字体文件，不含其他内容。
 
@@ -28,7 +30,7 @@ Cascadia Code 的拉丁字母、符号与连字 + 圆体中文字形，中英文
 **macOS / Linux**：
 
 ```bash
-# SC（TC 换成 CascadiaRoundTC-*.ttf）
+# 以 SC 为例；TC / NF 换成对应前缀
 mkdir -p ~/Library/Fonts        # Linux 用 ~/.local/share/fonts
 cp CascadiaRoundSC-*.ttf ~/Library/Fonts/
 fc-cache -f                     # Linux 需要
@@ -43,18 +45,21 @@ fc-cache -f                     # Linux 需要
 }
 ```
 
-繁體中文环境使用 `Cascadia Round TC`。其他编辑器或终端直接选择对应家族名即可。
+繁體中文环境使用 `Cascadia Round TC`。Nerd Font 图标版本把字体家族换成 `Cascadia Round SC NF` / `Cascadia Round TC NF`，其余用法相同。
 
 ## 字体
 
-| 变体 | 拉丁字符与连字 | 中文与东亚字形 | 字重 |
+| 变体 | 字体家族 | 拉丁与符号 | 中文与东亚字形 |
 | --- | --- | --- | --- |
-| SC | Cascadia Code 2407.024 | WenYuan Rounded SC 1.110（文渊圆体） | Regular、Italic、SemiBold、SemiBold Italic、Bold、Bold Italic |
-| TC | Cascadia Code 2407.024 | Chiron GoRound TC 1.012（昭源環方） | 同上 |
+| SC | `Cascadia Round SC` | Cascadia Code 2407.024 | WenYuan Rounded SC 1.110（文渊圆体） |
+| SC NF | `Cascadia Round SC NF` | Cascadia Code NF 2407.024 | WenYuan Rounded SC 1.110（文渊圆体） |
+| TC | `Cascadia Round TC` | Cascadia Code 2407.024 | Chiron GoRound TC 1.012（昭源環方） |
+| TC NF | `Cascadia Round TC NF` | Cascadia Code NF 2407.024 | Chiron GoRound TC 1.012（昭源環方） |
 
+- 每个变体 6 个字重：Regular、Italic、SemiBold、SemiBold Italic、Bold、Bold Italic
 - 拉丁字符 advance 1200/2048 em，东亚宽/全角 advance 2400/2048 em
-- 两个变体各含 20,992 个 CJK 统一表意文字
-- 保留 Cascadia Code 的 OpenType 特性与编程连字
+- 每个变体包含 20,992 个 CJK 统一表意文字，保留 Cascadia Code 的 OpenType 特性与编程连字
+- NF 变体额外包含 Cascadia Code NF 的 Nerd Font 图标
 
 ## 构建
 
@@ -66,7 +71,7 @@ python scripts/package_release.py
 python scripts/make_specimen.py   # 可选：重新生成 preview/ 下的两张图
 ```
 
-构建结果在 `dist/`：SC、TC 各 6 个 TTF，以及分别打包的 `CascadiaRoundSC-<版本>.zip` 和 `CascadiaRoundTC-<版本>.zip`。
+`dist/` 中生成 24 个 TTF（4 个变体 × 6 字重），并分别打包为 `CascadiaRoundSC-<版本>.zip`、`CascadiaRoundSCNF-<版本>.zip`、`CascadiaRoundTC-<版本>.zip`、`CascadiaRoundTCNF-<版本>.zip`。
 
 ## 许可
 

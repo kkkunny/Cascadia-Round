@@ -1,12 +1,13 @@
-Cascadia Round SC / TC
+Cascadia Round SC / TC / NF
 https://github.com/kkkunny/Cascadia-Round
 
-Cascadia Round SC and Cascadia Round TC are merged derivative fonts:
-- SC: Cascadia Code Latin/symbols + WenYuan Rounded SC 1.110 (简体中文 / Simplified Chinese)
-- TC: Cascadia Code Latin/symbols + Chiron GoRound TC 1.012 (繁體中文 / Traditional Chinese)
+Cascadia Round SC, Cascadia Round TC and their NF variants are merged derivative fonts:
+- SC / SC NF: Cascadia Code Latin/symbols + WenYuan Rounded SC 1.110 (简体中文)
+- TC / TC NF: Cascadia Code Latin/symbols + Chiron GoRound TC 1.012 (繁體中文)
 
+Cascadia Code supplies the Latin letters, digits, symbols and programming ligatures;
+Cascadia Code NF additionally supplies Nerd Font icons for the NF variants.
 The Chinese / CJK glyphs in each variant come from the respective font above.
-Cascadia Code supplies the Latin letters, digits, symbols and programming ligatures.
 
 Source copyright notices:
 
@@ -24,9 +25,9 @@ Source copyright notices:
   Copyright 2014-2025 Adobe; Copyright 2016 The Nunito Sans Project Authors.
   Full text: licenses/ChironGoRoundTC-LICENSE.md.
 
-The merged families are named Cascadia Round SC and Cascadia Round TC; none of
-the source Reserved Font Names are used for these derivatives. Modifications
-were made with fontTools (see README.md).
+The merged families are named Cascadia Round SC, Cascadia Round TC, Cascadia Round
+SC NF and Cascadia Round TC NF; none of the source Reserved Font Names are used
+for these derivatives. Modifications were made with fontTools (see README.md).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 

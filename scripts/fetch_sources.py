@@ -46,6 +46,12 @@ ARCHIVES = (
             ("ttf/static/CascadiaCode-SemiBoldItalic.ttf", "CascadiaCode-SemiBoldItalic.ttf"),
             ("ttf/static/CascadiaCode-Bold.ttf", "CascadiaCode-Bold.ttf"),
             ("ttf/static/CascadiaCode-BoldItalic.ttf", "CascadiaCode-BoldItalic.ttf"),
+            ("ttf/static/CascadiaCodeNF-Regular.ttf", "CascadiaCodeNF-Regular.ttf"),
+            ("ttf/static/CascadiaCodeNF-Italic.ttf", "CascadiaCodeNF-Italic.ttf"),
+            ("ttf/static/CascadiaCodeNF-SemiBold.ttf", "CascadiaCodeNF-SemiBold.ttf"),
+            ("ttf/static/CascadiaCodeNF-SemiBoldItalic.ttf", "CascadiaCodeNF-SemiBoldItalic.ttf"),
+            ("ttf/static/CascadiaCodeNF-Bold.ttf", "CascadiaCodeNF-Bold.ttf"),
+            ("ttf/static/CascadiaCodeNF-BoldItalic.ttf", "CascadiaCodeNF-BoldItalic.ttf"),
         ),
     ),
 )

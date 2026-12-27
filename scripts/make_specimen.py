@@ -121,7 +121,7 @@ def render_specimen(cmaps: dict[Path, set[int]]) -> None:
     y += 52
     draw.line([(48, y), (width - 48, y)], fill="#30363d", width=2)
     y += 18
-    footer = "Cascadia Round SC v1.001  ·  Cascadia Code 2407.024  ·  WenYuan Rounded SC 1.110  ·  OFL-1.1"
+    footer = "Cascadia Round SC v1.002  ·  Cascadia Code 2407.024  ·  WenYuan Rounded SC 1.110  ·  OFL-1.1"
     f_footer = font("Regular", 20)
     missing = sorted({ch for ch in footer if ord(ch) not in cmaps[paths["Regular"]]})
     if missing:

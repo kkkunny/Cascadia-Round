@@ -22,7 +22,7 @@ SOURCE_DIR = ROOT / "src"
 DEFAULT_OUTPUT_DIR = ROOT / "dist"
 
 PROJECT = "Cascadia Round"
-VERSION = "1.001"
+VERSION = "1.002"
 BASE_UPM = 2048
 CELL_WIDTH_UNITS = 1200
 DOUBLE_CELL_UNITS = CELL_WIDTH_UNITS * 2
@@ -53,6 +53,7 @@ class VariantSpec:
     source_label: str
     source_tag: str
     copyright_notice: str
+    is_nf: bool
     min_cmap: int
     wide_samples: str
     wide_punctuation: str
@@ -62,18 +63,19 @@ class VariantSpec:
 class StyleSpec:
     name: str
     cascadia_file: str
+    cascadia_nf_file: str
     weight: int
     italic: bool
     cjk_key: str
 
 
 STYLES = (
-    StyleSpec("Regular", "CascadiaCode-Regular.ttf", 400, False, "regular"),
-    StyleSpec("Italic", "CascadiaCode-Italic.ttf", 400, True, "regular"),
-    StyleSpec("SemiBold", "CascadiaCode-SemiBold.ttf", 600, False, "semibold"),
-    StyleSpec("SemiBold Italic", "CascadiaCode-SemiBoldItalic.ttf", 600, True, "semibold"),
-    StyleSpec("Bold", "CascadiaCode-Bold.ttf", 700, False, "bold"),
-    StyleSpec("Bold Italic", "CascadiaCode-BoldItalic.ttf", 700, True, "bold"),
+    StyleSpec("Regular", "CascadiaCode-Regular.ttf", "CascadiaCodeNF-Regular.ttf", 400, False, "regular"),
+    StyleSpec("Italic", "CascadiaCode-Italic.ttf", "CascadiaCodeNF-Italic.ttf", 400, True, "regular"),
+    StyleSpec("SemiBold", "CascadiaCode-SemiBold.ttf", "CascadiaCodeNF-SemiBold.ttf", 600, False, "semibold"),
+    StyleSpec("SemiBold Italic", "CascadiaCode-SemiBoldItalic.ttf", "CascadiaCodeNF-SemiBoldItalic.ttf", 600, True, "semibold"),
+    StyleSpec("Bold", "CascadiaCode-Bold.ttf", "CascadiaCodeNF-Bold.ttf", 700, False, "bold"),
+    StyleSpec("Bold Italic", "CascadiaCode-BoldItalic.ttf", "CascadiaCodeNF-BoldItalic.ttf", 700, True, "bold"),
 )
 
 VARIANTS = (
@@ -95,6 +97,7 @@ VARIANTS = (
             "Portions (c) Adobe, Chiron Fonts, Shanggu Fonts and Noto Project Authors; "
             "see the repository LICENSE and licenses/WenYuanFonts-LICENSE.md."
         ),
+        is_nf=False,
         min_cmap=31000,
         wide_samples="中文国日严格对齐测试",
         wide_punctuation="，。、！（）：；「」『』【】",
@@ -116,7 +119,53 @@ VARIANTS = (
             "(c) 2014-2025 Adobe and 2016 The Nunito Sans Project Authors; "
             "see the repository LICENSE and licenses/ChironGoRoundTC-LICENSE.md."
         ),
+        is_nf=False,
         min_cmap=45000,
+        wide_samples="繁體中文測試嚴格對齊國",
+        wide_punctuation="，。、！（）：；「」『』【】",
+    ),
+    VariantSpec(
+        code="SCNF",
+        family="Cascadia Round SC NF",
+        ps_stem="CascadiaRoundSCNF",
+        cjk_dir="wenyuan",
+        cjk_files={
+            "regular": "WenYuanRoundedSC-Regular.ttf",
+            "semibold": "WenYuanRoundedSC-SemiBold.ttf",
+            "bold": "WenYuanRoundedSC-Bold.ttf",
+        },
+        source_label="WenYuan Rounded SC 1.110",
+        source_tag="WenYuanRoundedSC-1.110",
+        copyright_notice=(
+            "WenYuan Fonts Copyright (c) 2024-2026 Takushun Wu and contributors "
+            "(Reserved Font Names: WenYuan Rounded, 文渊圆体, 文源圆体). "
+            "Portions (c) Adobe, Chiron Fonts, Shanggu Fonts and Noto Project Authors; "
+            "see the repository LICENSE and licenses/WenYuanFonts-LICENSE.md."
+        ),
+        is_nf=True,
+        min_cmap=40000,
+        wide_samples="中文国日严格对齐测试",
+        wide_punctuation="，。、！（）：；「」『』【】",
+    ),
+    VariantSpec(
+        code="TCNF",
+        family="Cascadia Round TC NF",
+        ps_stem="CascadiaRoundTCNF",
+        cjk_dir="chiron",
+        cjk_files={
+            "regular": "ChironGoRoundTC-400R.ttf",
+            "semibold": "ChironGoRoundTC-600SB.ttf",
+            "bold": "ChironGoRoundTC-700B.ttf",
+        },
+        source_label="Chiron GoRound TC 1.012",
+        source_tag="ChironGoRoundTC-1.012",
+        copyright_notice=(
+            "Chiron GoRound TC Copyright 2024-2026 Tamcy; portions "
+            "(c) 2014-2025 Adobe and 2016 The Nunito Sans Project Authors; "
+            "see the repository LICENSE and licenses/ChironGoRoundTC-LICENSE.md."
+        ),
+        is_nf=True,
+        min_cmap=52000,
         wide_samples="繁體中文測試嚴格對齊國",
         wide_punctuation="，。、！（）：；「」『』【】",
     ),
@@ -168,12 +217,16 @@ def output_path(output_dir: Path, variant: VariantSpec, style: StyleSpec) -> Pat
     return output_dir / f"{postscript_name(variant, style)}.ttf"
 
 
+def cascadia_file(variant: VariantSpec, style: StyleSpec) -> str:
+    return style.cascadia_nf_file if variant.is_nf else style.cascadia_file
+
+
 def check_sources(combos: list[tuple[VariantSpec, StyleSpec]]) -> None:
     missing: list[str] = []
     checked: set[Path] = set()
     for variant, style in combos:
         for path in (
-            SOURCE_DIR / "cascadia" / style.cascadia_file,
+            SOURCE_DIR / "cascadia" / cascadia_file(variant, style),
             SOURCE_DIR / variant.cjk_dir / variant.cjk_files[style.cjk_key],
         ):
             if path not in checked and not path.is_file():
@@ -286,16 +339,22 @@ def rewrite_names(font: TTFont, variant: VariantSpec, style: StyleSpec) -> None:
     legacy_family, legacy_style = legacy_names(variant, style)
     ps_name = postscript_name(variant, style)
     full_name = f"{variant.family} {style.name}"
+    latin_family = "CascadiaCodeNF" if variant.is_nf else "CascadiaCode"
+    latin_label = (
+        "Cascadia Code NF 2407.024 Latin/symbols/Nerd Font icons"
+        if variant.is_nf
+        else f"{CASCADIA_VERSION} Latin/symbols"
+    )
     entries = {
         0: f"{CASCADIA_COPYRIGHT} {variant.copyright_notice} Merged derivative: {variant.family}.",
         1: legacy_family,
         2: legacy_style,
-        3: f"{VERSION};{ps_name};CascadiaCode-2407.024+{variant.source_tag}",
+        3: f"{VERSION};{ps_name};{latin_family}-2407.024+{variant.source_tag}",
         4: full_name,
         5: f"Version {VERSION}",
         6: ps_name,
         10: (
-            f"{variant.family}: {CASCADIA_VERSION} Latin/symbols merged with "
+            f"{variant.family}: {latin_label} merged with "
             f"{variant.source_label} CJK glyphs at an exact 2:1 cell grid."
         ),
         13: LICENSE_DESCRIPTION,
@@ -349,7 +408,7 @@ def build_style(
     cjk_codepoints: set[int],
     staging_dir: Path,
 ) -> Path:
-    base_path = SOURCE_DIR / "cascadia" / style.cascadia_file
+    base_path = SOURCE_DIR / "cascadia" / cascadia_file(variant, style)
     with TTFont(base_path, lazy=True) as base:
         base_codepoints = set(base.getBestCmap())
         base_glyphs = set(base.getGlyphOrder())
@@ -425,7 +484,7 @@ def shaped_signature(font_path: Path, text: str) -> list[tuple[int, int, int, in
 
 def verify_font(path: Path, variant: VariantSpec, style: StyleSpec) -> dict:
     errors: list[str] = []
-    base_path = SOURCE_DIR / "cascadia" / style.cascadia_file
+    base_path = SOURCE_DIR / "cascadia" / cascadia_file(variant, style)
     with TTFont(base_path, lazy=True) as base_font:
         base_codepoints = set(base_font.getBestCmap())
         base_features: set[str] = set()
@@ -467,10 +526,17 @@ def verify_font(path: Path, variant: VariantSpec, style: StyleSpec) -> dict:
 
         cjk_count = sum(1 for cp in cmap if 0x4E00 <= cp <= 0x9FFF)
         kana_count = sum(1 for cp in cmap if 0x3040 <= cp <= 0x30FF)
+        pua_count = sum(
+            1
+            for cp in cmap
+            if 0xE000 <= cp <= 0xF8FF or 0xF0000 <= cp <= 0xFFFFD or 0x100000 <= cp <= 0x10FFFD
+        )
         if cjk_count < 20000:
             errors.append(f"CJK ideograph coverage too small: {cjk_count}")
         if len(cmap) < variant.min_cmap:
             errors.append(f"cmap too small: {len(cmap)} < {variant.min_cmap}")
+        if variant.is_nf and pua_count < 9000:
+            errors.append(f"Nerd Font PUA glyph coverage too small: {pua_count}")
 
         features: set[str] = set()
         for tag in ("GSUB", "GPOS"):
@@ -524,6 +590,7 @@ def verify_font(path: Path, variant: VariantSpec, style: StyleSpec) -> dict:
             "cmap": len(cmap),
             "cjk_unified": cjk_count,
             "kana": kana_count,
+            "pua": pua_count,
             "latin_width": CELL_WIDTH_UNITS,
             "cjk_width": DOUBLE_CELL_UNITS,
             "shaping_matches_cascadia": shaping_matches,
@@ -541,7 +608,7 @@ def verify_font(path: Path, variant: VariantSpec, style: StyleSpec) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", help="Comma-separated styles, e.g. Regular,Bold,Italic")
-    parser.add_argument("--variants", default="SC,TC", help="Comma-separated variants: SC,TC")
+    parser.add_argument("--variants", default="SC,TC,SCNF,TCNF", help="Comma-separated variants: SC,TC,SCNF,TCNF")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     args = parser.parse_args()
 
@@ -560,11 +627,11 @@ def main() -> None:
         temp = Path(tmp)
         prepared: dict[tuple[str, str], tuple[Path, set[int]]] = {}
         for variant, style in combos:
-            key = (variant.code, style.cjk_key)
+            key = (variant.cjk_dir, style.cjk_key)
             if key in prepared:
                 continue
             cjk_name = variant.cjk_files[style.cjk_key]
-            out = temp / f"cjk-{variant.ps_stem}-{style.cjk_key}.ttf"
+            out = temp / f"cjk-{variant.cjk_dir}-{style.cjk_key}.ttf"
             print(f"Preparing CJK source: {variant.cjk_dir}/{cjk_name}")
             prepare_cjk_source(SOURCE_DIR / variant.cjk_dir / cjk_name, out)
             with TTFont(out, lazy=True) as cjk_font:
@@ -573,7 +640,7 @@ def main() -> None:
 
         staged: list[tuple[VariantSpec, StyleSpec, Path]] = []
         for variant, style in combos:
-            prepared_path, cjk_codepoints = prepared[(variant.code, style.cjk_key)]
+            prepared_path, cjk_codepoints = prepared[(variant.cjk_dir, style.cjk_key)]
             path = build_style(variant, style, prepared_path, cjk_codepoints, temp)
             staged.append((variant, style, path))
 

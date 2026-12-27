@@ -39,9 +39,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: CascadiaRound
-          path: |
-            dist/CascadiaRoundSC-*.zip
-            dist/CascadiaRoundTC-*.zip
+          path: dist/CascadiaRound*.zip
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -51,11 +49,11 @@ jobs:
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          files=(dist/CascadiaRoundSC-*.zip dist/CascadiaRoundTC-*.zip)
+          files=(dist/CascadiaRoundSC-*.zip dist/CascadiaRoundSCNF-*.zip dist/CascadiaRoundTC-*.zip dist/CascadiaRoundTCNF-*.zip)
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${files[@]}" --clobber
           else
             gh release create "$tag" "${files[@]}" \
-              --title "Cascadia Round SC / TC ${tag#v}" \
+              --title "Cascadia Round SC / TC / NF ${tag#v}" \
               --notes-file .github/RELEASE_NOTES.md
           fi

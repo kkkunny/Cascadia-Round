@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create separate SC and TC release zips; each zip contains only its six TTF files."""
+"""Create one release zip per variant (SC, TC, SC NF, TC NF); each zip contains only its six TTF files."""
 from __future__ import annotations
 
 import hashlib
@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 STYLE_NAMES = ("Regular", "Italic", "SemiBold", "SemiBoldItalic", "Bold", "BoldItalic")
-VARIANT_CODES = ("SC", "TC")
+VARIANT_CODES = ("SC", "SCNF", "TC", "TCNF")
 EXPECTED_FONTS = tuple(
     f"CascadiaRound{variant}-{style}.ttf"
     for variant in VARIANT_CODES
@@ -38,7 +38,7 @@ def main() -> None:
         missing = sorted(set(expected) - set(built))
         extra = sorted(set(built) - set(expected))
         raise SystemExit(
-            "build-info.json does not contain the full SC+TC family; run a full "
+            "build-info.json does not contain the full SC/TC/NF family; run a full "
             f"scripts/build_font.py build (missing={missing}, extra={extra})"
         )
     present = tuple(sorted(path.name for path in DIST.glob("CascadiaRound*.ttf")))
@@ -47,8 +47,8 @@ def main() -> None:
             f"dist/ contains unexpected or missing CascadiaRound*.ttf files: {list(present)}"
         )
 
-    # Remove obsolete combined archive(s) from previous packaging.
-    for stale in DIST.glob("CascadiaRound-*.zip"):
+    # Remove archives from previous runs/packaging before writing fresh ones.
+    for stale in DIST.glob("CascadiaRound*.zip"):
         stale.unlink()
 
     for variant in VARIANT_CODES:
@@ -57,8 +57,6 @@ def main() -> None:
             for style in STYLE_NAMES
         ]
         zip_path = DIST / f"CascadiaRound{variant}-{version}.zip"
-        if zip_path.exists():
-            zip_path.unlink()
         with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
             for name in names:
                 zf.write(DIST / name, name)
